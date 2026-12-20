@@ -1,5 +1,5 @@
 ---
-title: 'Pratical work: how does leaf litter decomposition differ among tree species across different soil moisture and temperature conditions?'
+title: 'Practical work: how does leaf litter decomposition differ among tree species across different soil moisture and temperature conditions?'
 subtitle: "Exploring drivers of leaf decomposition in different species under different conditions of temperature and humidity"
 author: "Grupo BG: Maria Meger, Tony Coelho, Tya Coantin-Peronnet"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
@@ -227,9 +227,19 @@ legend("bottomleft", legend = c("Plane", "Eucalyptus", "Oak", "Poplar"),
 
 ## If repeating the work (1/20)
 
-*Briefly describe if you repeated the work, what would you do differently? Did new questions arise? What other questions might you try to answer?*
+If we repeated this experiment, we would make several improvements to obtain more reliable and accurate results.
 
-*Keep the text within the maximum 300 words*
+First, we would improve the organisation of the experiment. Half of our litter bags were lost, which significantly reduced our sample size. To avoid this, we would keep all the bags in a clearly marked and protected location and assign one person to be responsible for collecting them.
+
+Second, we would improve the measurement of leaf mass. Initially, the leaves were air-dried, while the final samples were oven-dried. This may have caused us to overestimate mass loss. Next time, we would oven-dry a subsample at the beginning of the experiment to obtain a more accurate estimate of the initial dry mass.
+
+We would also improve the control of environmental conditions. We would create a real temperature contrast, for example between a refrigerator and a greenhouse, and use data loggers to monitor temperature throughout the experiment. We would also control watering more carefully to avoid confusing the effects of moisture and temperature.
+
+Another important improvement would be to increase the number of containers and replicates to obtain stronger statistical results. We would also collect samples at several different dates instead of only once, allowing us to follow decomposition over time and estimate the decomposition rate.
+
+Finally, we would extend the experiment from 25 days to approximately three months and measure leaf area before placing the leaves in the bags, using image analysis software.
+
+Overall, these changes would help us reduce experimental errors, improve the reliability of our results and better understand the factors influencing leaf decomposition.
 
 # Data collection
 
