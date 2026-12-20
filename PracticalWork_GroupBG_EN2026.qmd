@@ -320,6 +320,8 @@ Overall, these changes would help us reduce experimental errors, improve the rel
 
 # Data collection
 
+We did not take enough photographs of ourselves while doing the project, so not all group members appear in the photos below. Maria and Tya collected the leaves and most of the material in the field, Tony helped to prepare the litter bags and to set up the containers at the Horta da FCUL at the start, and wrote most of the R code. We worked as a group, and above all as a team.
+
 ![Weighing the leaves on a digital scale.](photos/photo1.jpg){width=60%}
 
 ![Weighing about 2 g of air-dried leaves for each litter bag.](photos/photo2.jpg){width=60%}
@@ -335,6 +337,10 @@ Overall, these changes would help us reduce experimental errors, improve the rel
 ![Moving the 16 containers with the litter bags (labelled sticks) in a shopping trolley.](photos/photo7.jpg){width=60%}
 
 ![The containers with leaf litter and substrate, each bag marked with a coloured label.](photos/photo8.jpg){width=60%}
+
+# Acknowledgements {.unnumbered}
+
+We thank the Horta da FCUL for providing the material and the space for this experiment.
 
 # References (1/20)
 
