@@ -29,9 +29,9 @@ knitr::opts_chunk$set(echo = TRUE)
 
 During autumn and winter, the leaves from the deciduous trees start to fall (this process also occurs in summer or under drought conditions, but is more significant in autumn) and accumulate on the soil surface. The decomposition of this new layer is an essential ecological process that plays a key role in terrestrial ecosystem functioning. It returns nutrients and inorganic matter to the soil, supporting biogeochemical cycles, such as carbon, nitrogen, and phosphorus cycles, maintaining soil fertility and ecosystem productivity.
 
-However, decomposition rates vary according to several factors, including tree species, leaf characteristics, and environmental conditions such as temperature and moisture.
+However, decomposition rates vary according to several factors, including tree species, leaf characteristics, and environmental conditions such as temperature and moisture [@zhao2022; @guo2024].
 
-Different tree species have different leaf characteristics and chemical compositions, which can influence how quickly their leaves decompose. For example, leaf thickness, surface area, and chemical compounds can affect microbial activity and the decomposition process. Environmental conditions also play an important role, as microorganisms responsible for decomposition are influenced by temperature and water availability.
+Different tree species have different leaf characteristics and chemical compositions, which can influence how quickly their leaves decompose. For example, leaf thickness, surface area, and chemical compounds can affect microbial activity and the decomposition process [@zhao2022]. Environmental conditions also play an important role, as microorganisms responsible for decomposition are influenced by temperature and water availability [@steinke1986].
 
 The aim of our experiment was to investigate how different factors influence leaf litter decomposition. We compared four tree species: Oak, Plane tree, Eucalyptus and Poplar. Additionally, the effects of moisture and temperature on the decomposition process were examined.
 
