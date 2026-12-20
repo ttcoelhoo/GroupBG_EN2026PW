@@ -213,11 +213,82 @@ legend("bottomleft", legend = c("Plane", "Eucalyptus", "Oak", "Poplar"),
        col = species_colours, pch = 16, bty = "n")
 ```
 
+## Statistical analysis
+
+All tests use the 32 outside bags. Water and temperature were applied per container, so the container is the experimental unit for moisture and temperature.
+
+**Species (X2).** We first fitted a two-way ANOVA and checked its assumptions: normality of the residuals (Shapiro–Wilk) and equal variances (Bartlett).
+
+```{r}
+#| label: stats-species-anova
+anova_y <- aov(mass_loss_pct ~ species * moisture, data = final)
+summary(anova_y)
+shapiro.test(residuals(anova_y))
+bartlett.test(mass_loss_pct ~ species, data = final)
+```
+
+The residuals were not normal and the variances were unequal, so we used the non-parametric Kruskal–Wallis test, followed by Dunn tests with Bonferroni correction to find which species differ (a pair differs when the adjusted p-value is at most 0.025, as the test is two-sided).
+
+```{r}
+#| label: stats-species-kruskal
+kruskal.test(mass_loss_pct ~ species, data = final)
+```
+
+```{r}
+#| label: stats-species-dunn
+#| message: false
+library(dunn.test)
+dunn_res <- with(final, dunn.test(mass_loss_pct, species, method = "bonferroni"))
+```
+
+```{r}
+#| label: stats-species-dunn-table
+# the Dunn comparisons as a simple table
+data.frame(comparison = dunn_res$comparisons, Z = round(dunn_res$Z, 2),
+           p_adjusted = round(dunn_res$P.adjusted, 4))
+```
+
+**Moisture (X1).** As water was given per container, we compared the mean mass loss of the eight containers. We checked normality in each group (Shapiro–Wilk) and equal variances (F test); as the variances were unequal, we used a Welch t-test, with a Wilcoxon test as a non-parametric check.
+
+```{r}
+#| label: stats-moisture
+container_means <- aggregate(mass_loss_pct ~ container + moisture, data = final, FUN = mean)
+container_means
+tapply(container_means$mass_loss_pct, container_means$moisture, shapiro.test)
+var.test(mass_loss_pct ~ moisture, data = container_means)
+t.test(mass_loss_pct ~ moisture, data = container_means)
+wilcox.test(mass_loss_pct ~ moisture, data = container_means)
+```
+
+**Temperature (X3).** The residuals of a linear model were not normal, so we used a generalised linear model (quasibinomial, on the proportion of mass lost), with species as a covariate.
+
+```{r}
+#| label: stats-temperature
+model_lm <- lm(mass_loss_pct ~ soil_temp_C + species, data = final)
+shapiro.test(residuals(model_lm))
+bartlett.test(residuals(model_lm) ~ final$species)
+model_temp <- glm(mass_loss_pct / 100 ~ soil_temp_C + species, data = final, family = quasibinomial)
+summary(model_temp)
+```
+
+Temperature and moisture are confounded: the watered containers were cooler than the dry ones.
+
+```{r}
+#| label: stats-confounding
+temp_container <- aggregate(soil_temp_C ~ container + moisture, data = final, FUN = mean)
+temp_container
+round(tapply(temp_container$soil_temp_C, temp_container$moisture, mean), 2)
+```
+
 # Discussion (4/20)
 
-*Add any relevant insights and discussion topics here*
+Species was the clearest driver of decomposition. In 25 days, poplar leaves lost on average 30.1% of their mass, eucalyptus 22.9%, oak 21.9% and plane only 14.4%. Because the residuals were not normal and the variances were unequal, we used a Kruskal–Wallis test (p < 0.001) followed by Dunn tests: plane decomposed more slowly than oak and poplar, while the other differences were not significant. This agrees with studies showing that leaf traits and litter quality explain much of the variation in decomposition among species [@zhao2022; @guo2024]. As we did not measure leaf traits, we compared our results with published leaf areas: plane has the largest leaves [@arbolapp; @treesshrubsonline] and the lowest mass loss, but eucalyptus, with the smallest leaves [@vicflora], lost a similar fraction to oak [@batos2017], so leaf area alone does not explain the differences.
 
-*This section text should be no more than 300 words*
+Moist containers lost slightly more mass than dry ones (24.0% vs 20.6%), but the difference was not significant when the eight containers, the real experimental units, were compared (Welch t-test, p = 0.17). A storm in the first days also wet the dry containers, which weakened the contrast.
+
+Temperature varied only between 18.3 and 19.6 °C. Warmer containers lost less mass (GLM, p = 0.015), the opposite of what is usually expected, since higher temperature speeds up decomposition [@steinke1986]. However, the watered containers were about 0.7 °C cooler than the dry ones, so temperature and moisture are confounded and this effect cannot be attributed to temperature.
+
+Finally, the loss of the greenhouse bags halved the sample and removed the planned temperature contrast. The initial mass was air-dry while the final mass was oven-dry, so mass loss is probably overestimated, although this bias should affect all treatments similarly.
 
 ## Answering the question (1/20)
 
@@ -252,6 +323,10 @@ Overall, these changes would help us reduce experimental errors, improve the rel
 ![The 64 labelled litter bags (16 per species) ready to be placed in the containers.](photos/photo4.jpg){width=60%}
 
 ![Sorting the labelled litter bags before placing them in the containers.](photos/photo5.jpg){width=60%}
+
+![Retrieved leaves (oak on the tray) taken out of the litter bags and prepared for oven-drying before the final weighing.](photos/photo6.jpg){width=60%}
+
+![Moving the 16 containers with the litter bags (labelled sticks) in a shopping trolley.](photos/photo7.jpg){width=60%}
 
 # References (1/20)
 
