@@ -282,19 +282,25 @@ round(tapply(temp_container$soil_temp_C, temp_container$moisture, mean), 2)
 
 # Discussion (4/20)
 
-Species was the clearest driver of decomposition. In 25 days, poplar leaves lost on average 30.1% of their mass, eucalyptus 22.9%, oak 21.9% and plane only 14.4%. Because the residuals were not normal and the variances were unequal, we used a Kruskal–Wallis test (p < 0.001) followed by Dunn tests: plane decomposed more slowly than oak and poplar, while the other differences were not significant. This agrees with studies showing that leaf traits and litter quality explain much of the variation in decomposition among species [@zhao2022; @guo2024]. As we did not measure leaf traits, we compared our results with published leaf areas: plane has the largest leaves [@arbolapp; @treesshrubsonline] and the lowest mass loss, but eucalyptus, with the smallest leaves [@vicflora], lost a similar fraction to oak [@batos2017], so leaf area alone does not explain the differences.
+Our results suggest that leaf identity mattered more than the small environmental differences we were able to create. Plane leaves were the slowest to decompose. As we did not measure leaf traits, we could only compare our results with published leaf areas [@arbolapp; @treesshrubsonline; @vicflora; @batos2017; @guet2015]: plane has the largest leaves, but eucalyptus, with the smallest, decomposed at a similar rate to oak. These values describe each species in general, not our leaves, so the comparison is only indicative; measuring traits such as leaf toughness or chemistry would be needed to explain the differences [@zhao2022; @guo2024].
 
-Moist containers lost slightly more mass than dry ones (24.0% vs 20.6%), but the difference was not significant when the eight containers, the real experimental units, were compared (Welch t-test, p = 0.17). A storm in the first days also wet the dry containers, which weakened the contrast.
+The tests of moisture and temperature were limited by the design. Water and temperature act on the whole container, so the container, not the bag, is the experimental unit. With only eight containers, the test had little power to detect a difference of about three percentage points.
 
-Temperature varied only between 18.3 and 19.6 °C. Warmer containers lost less mass (GLM, p = 0.015), the opposite of what is usually expected, since higher temperature speeds up decomposition [@steinke1986]. However, the watered containers were about 0.7 °C cooler than the dry ones, so temperature and moisture are confounded and this effect cannot be attributed to temperature.
+Temperature was also not controlled independently: watering cooled the moist containers by about 0.7 °C, so the two variables changed together. The loss of the greenhouse bags removed the planned contrast between greenhouse and outside, and the remaining range (about 1.3 °C) was too small to test temperature on its own.
 
-Finally, the loss of the greenhouse bags halved the sample and removed the planned temperature contrast. The initial mass was air-dry while the final mass was oven-dry, so mass loss is probably overestimated, although this bias should affect all treatments similarly.
+Two methodological choices may affect the absolute values. The initial mass was air-dry and the final mass oven-dry, so mass loss is probably overestimated, although equally in all treatments. In addition, 25 days covers only the first phase of decomposition, and a longer experiment could change the differences between species.
 
 ## Answering the question (1/20)
 
-*Describe if your data contained relevant information to answer the initial question, what were your conclusions and discuss the results given other references on the topic.*
+Our data answered the species part of the question well, but gave limited information on moisture and temperature, and only for outside conditions, as the greenhouse bags were lost.
 
-*This section text should be no more than 200 words*
+Mass loss differed among species: plane lost significantly less than oak and poplar, while eucalyptus did not differ significantly from the others. This agrees with studies showing that leaf traits and litter quality drive differences among species [@zhao2022; @guo2024]. Leaf area alone did not explain the ranking, so other traits, such as leaf chemistry, are probably involved.
+
+Moist containers lost slightly more mass, but not significantly when containers were the experimental units (p = 0.17). A storm also wetted the dry containers, weakening the contrast.
+
+Temperature varied little (18.3–19.6 °C) and was confounded with moisture. The negative relationship found contradicts expectations [@steinke1986] and cannot be attributed to temperature.
+
+In conclusion, only species identity clearly influenced decomposition in our experiment.
 
 ## If repeating the work (1/20)
 
