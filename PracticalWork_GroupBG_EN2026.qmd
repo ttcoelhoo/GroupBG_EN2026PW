@@ -43,11 +43,11 @@ How does the percentage of leaf mass lost over 25 days differ among four tree sp
 
 ## The data (1/20)
 
-File handed in
+Files handed in:
 
-- the data .xlsx:
-- the metadata .txt:
-- this report compiled as a .pdf (preferred)
+- the data: `Data_EN2026.xlsx`
+- the metadata: `Metadata_EN2026.txt`
+- this report: `PracticalWork_GroupBG_EN2026.pdf`
 
 All data and code are hosted in the GitHub repository GroupBG_EN2026PW: <https://github.com/ttcoelhoo/GroupBG_EN2026PW>.
 
@@ -243,8 +243,6 @@ Overall, these changes would help us reduce experimental errors, improve the rel
 
 # Data collection
 
-This is not a grade section but it is mandatory. It does not contribute to the page limits above. Provide here photograph evidence of the data collection stage. We want to see you all collecting the data, the data collection setting, organisms, layout etc, and hopefully you having some fun while doing it. There is no limit to the number of photos provided, but we expect to see 3-5 photos at least where all members of the group appear in at least 1 photo.
-
 ![Weighing the leaves on a digital scale.](photos/photo1.jpg){width=60%}
 
 ![Weighing about 2 g of air-dried leaves for each litter bag.](photos/photo2.jpg){width=60%}
@@ -257,4 +255,4 @@ This is not a grade section but it is mandatory. It does not contribute to the p
 
 # References (1/20)
 
-*The cited references will appear here, already formatted using the Methods in Ecology and Evolution format (as per the instructions in the file mee.cls, which you do not need to touch). Use references to frame the problem, to support you research question and or discussing the results.*
+
