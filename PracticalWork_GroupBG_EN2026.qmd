@@ -84,29 +84,29 @@ Finally, we compared the results between the four tree species and the different
 ## Read the data in (1/20)
 
 ```{r}
-library(readxl)   # só para ler o Excel
+library(readxl)   # only to read the Excel file
 
 xlsx_file <- "data/Data_EN2026.xlsx"
 
-# bags: ler e ficar só com as colunas necessárias
+# bags: read and keep only the columns we need
 bags <- as.data.frame(read_excel(xlsx_file, sheet = "bags"))
 bags <- bags[, c("id", "species", "bag", "leaf_mass_d0_g", "leaf_mass_final_g",
                  "container", "start_date", "finish_date", "notes")]
 
-# containers: moisture e site
+# containers: moisture and site
 containers <- as.data.frame(read_excel(xlsx_file, sheet = "containers"))
 containers <- containers[, c("container", "moisture", "water_ml", "site")]
 
-# temperatures: média por contentor (uma linha por contentor)
+# temperatures: mean per container (one row per container)
 temps <- as.data.frame(read_excel(xlsx_file, sheet = "temperatures"))
 temps_mean <- aggregate(temperature_C ~ container, data = temps, FUN = mean)
 names(temps_mean)[2] <- "soil_temp_C"
 
-# juntar as tabelas pela coluna container
+# join the tables by the container column
 dat_all <- merge(bags, containers, by = "container", all.x = TRUE)
 dat_all <- merge(dat_all, temps_mean, by = "container", all.x = TRUE)
 
-# fatores com a ordem desejada
+# factors in the desired order
 dat_all$species  <- factor(dat_all$species,  levels = c("plane", "eucalyptus", "oak", "poplar"))
 dat_all$moisture <- factor(dat_all$moisture, levels = c("dry", "moist"))
 
