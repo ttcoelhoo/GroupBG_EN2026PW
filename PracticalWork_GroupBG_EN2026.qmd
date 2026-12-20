@@ -1,0 +1,250 @@
+---
+title: 'Pratical work: how does leaf litter decomposition differ among tree species across different soil moisture and temperature conditions?'
+subtitle: "Exploring drivers of leaf decomposition in different species under different conditions of temperature and humidity"
+author: "Grupo BG: Maria Meger, Tony Coelho, Tya Coantin-Peronnet"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+toc: true
+number-sections: true
+colorlinks: true
+format:
+  html: 
+    code-fold: true
+    html-math-method: katex
+    self-contained: true
+  pdf: 
+    geometry: 
+      - top=30mm
+      - left=20mm
+  docx: default
+editor: visual
+csl: mee.csl
+bibliography: ENrefs.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction (3/20)
+
+During autumn and winter, the leaves from the deciduous trees start to fall (this process also occurs in summer or under drought conditions, but is more significant in autumn) and accumulate on the soil surface. The decomposition of this new layer is an essential ecological process that plays a key role in terrestrial ecosystem functioning. It returns nutrients and inorganic matter to the soil, supporting biogeochemical cycles, such as carbon, nitrogen, and phosphorus cycles, maintaining soil fertility and ecosystem productivity.
+
+However, decomposition rates vary according to several factors, including tree species, leaf characteristics, and environmental conditions such as temperature and moisture.
+
+Different tree species have different leaf characteristics and chemical compositions, which can influence how quickly their leaves decompose. For example, leaf thickness, surface area, and chemical compounds can affect microbial activity and the decomposition process. Environmental conditions also play an important role, as microorganisms responsible for decomposition are influenced by temperature and water availability.
+
+The aim of our experiment was to investigate how different factors influence leaf litter decomposition. We compared four tree species: Oak, Plane tree, Eucalyptus and Poplar. Additionally, the effects of moisture and temperature on the decomposition process were examined.
+
+By measuring the percentage of leaf mass lost over time, we wanted to identify which factors had the greatest influence on decomposition and determine whether our initial predictions were supported by the results.
+
+## The question (1/20)
+
+How does the percentage of leaf mass lost over 25 days differ among four tree species (plane, eucalyptus, oak and poplar), and is that mass loss related to substrate moisture and substrate temperature?
+
+## The data (1/20)
+
+File handed in
+
+- the data .xlsx:
+- the metadata .txt:
+- this report compiled as a .pdf (preferred)
+
+All data and code are hosted in the GitHub repository GroupBG_EN2026PW: <https://github.com/ttcoelhoo/GroupBG_EN2026PW>.
+
+The data were organised following @broman2017: one row per sampling unit, no merged cells, empty cells are `NA` and dates are in YYYY-MM-DD format. The workbook has one sheet for the leaf bags (`bags`), one for the containers (`containers`), one for the repeated temperature readings (`temperatures`) and a `legend` sheet. Leaf area was not measured (the leaves were too fragmented after 25 days); published values were used for comparison (see Exploratory Data Analysis).
+
+Variables collected:
+
+- Y response (continuous): `mass_loss_pct`, percentage of leaf mass lost between day 0 and day 25, calculated as
+
+  $100 \times (\text{initial leaf mass} - \text{final leaf mass}) / \text{initial leaf mass}$ (%)
+
+- X1 explanatory (binary): `moisture`, substrate condition (`dry` = not watered; `moist` = 200 ml of water at setup and every 2 days)
+
+- X2 explanatory (categorical): `species`, leaf species (plane, eucalyptus, oak, poplar)
+
+- X3 explanatory (continuous): `soil_temp_C`, mean substrate temperature of the container over all readings (°C)
+
+Leaf area was not measured, so it is not a variable of the data set; published values of leaf area per leaf (cm²) were used for comparison.
+
+# Methods (3/20)
+
+To investigate leaf decomposition, we selected four different tree species: Oak, Plane tree, Eucalyptus and Poplar.
+
+We collected leaves at the Jardim Mário Soares (Jardim Campo Grande) from random spots along the park, and placed them in litter bags (made of mosquito nets) to monitor their decomposition over time. The experiment was designed to investigate the influence of three main factors: tree species, moisture, and temperature. As half of the samples were lost and leaf area could not be measured, we compared our results with published leaf areas.
+
+Firstly, we weighed 2 grams of air-dried leaves per litterbag, for a total of 64 samples (16 bags per species). Then we placed one litterbag of each species in every container (filled with soil, a total of 16 containers, 4 bags per container).
+
+Secondly, we separated the containers into two conditions: dry (no water, odd containers) and moist (200mL of water at setup and every 2 days, even-numbered containers) environments. As well, to verify some difference in temperature, the containers 1 to 8 stayed under a greenhouse (not equipped with an internal temperature regulation system), and the 9 to 16 stayed outside. We measured the temperature with a thermometer on four dates (10 to 16 November) and watered the containers after the measurements to avoid potential confounding effects.
+
+After 25 days, we collected the bags, oven-dried the samples, and then measured the final leaf mass. We then calculated the percentage of mass loss to estimate the decomposition of each sample. The loss left us with 32 outside litterbags, on which all statistics are based.
+
+Finally, we compared the results between the four tree species and the different experimental conditions. Statistical analyses were used to investigate whether species, moisture and temperature had significant effects on leaf decomposition.
+
+## Read the data in (1/20)
+
+```{r}
+library(readxl)   # só para ler o Excel
+
+xlsx_file <- "data/Data_EN2026.xlsx"
+
+# bags: ler e ficar só com as colunas necessárias
+bags <- as.data.frame(read_excel(xlsx_file, sheet = "bags"))
+bags <- bags[, c("id", "species", "bag", "leaf_mass_d0_g", "leaf_mass_final_g",
+                 "container", "start_date", "finish_date", "notes")]
+
+# containers: moisture e site
+containers <- as.data.frame(read_excel(xlsx_file, sheet = "containers"))
+containers <- containers[, c("container", "moisture", "water_ml", "site")]
+
+# temperatures: média por contentor (uma linha por contentor)
+temps <- as.data.frame(read_excel(xlsx_file, sheet = "temperatures"))
+temps_mean <- aggregate(temperature_C ~ container, data = temps, FUN = mean)
+names(temps_mean)[2] <- "soil_temp_C"
+
+# juntar as tabelas pela coluna container
+dat_all <- merge(bags, containers, by = "container", all.x = TRUE)
+dat_all <- merge(dat_all, temps_mean, by = "container", all.x = TRUE)
+
+# fatores com a ordem desejada
+dat_all$species  <- factor(dat_all$species,  levels = c("plane", "eucalyptus", "oak", "poplar"))
+dat_all$moisture <- factor(dat_all$moisture, levels = c("dry", "moist"))
+
+# Y: percentage of leaf mass lost in 25 days (calculated here, not read from the spreadsheet)
+dat_all$mass_loss_pct <- (dat_all$leaf_mass_d0_g - dat_all$leaf_mass_final_g) / dat_all$leaf_mass_d0_g * 100
+
+str(dat_all)
+```
+
+Not all bags could be used. The bags of the eight greenhouse containers have no final mass (they were discarded by mistake before weighing), so they cannot enter any analysis of mass loss.
+
+```{r}
+# bags per site, and how many have a final mass
+table(dat_all$site, weighed = !is.na(dat_all$mass_loss_pct))
+
+# analysis data set: only bags with a final mass
+dat <- dat_all[!is.na(dat_all$mass_loss_pct), ]
+```
+
+This means that site is not a variable in our analysis: all results apply to the outside conditions only.
+
+# Exploratory Data Analysis (4/20)
+
+We explore the data visually and with summary statistics, following the data exploration ideas in @zuur2009. First, summary statistics of the percentage of mass lost.
+
+```{r}
+#| label: prepare-data
+# `dat` (bags with a final mass) comes from "## Read the data in"
+final <- dat
+
+# Colours per species (same as the presentation)
+species_colours <- c(plane = "#009E73", eucalyptus = "#0072B2", oak = "#C51B8A", poplar = "#E6AB02")
+```
+
+Summary of the percentage of leaf mass lost (mean and standard deviation):
+
+```{r}
+#| label: summary-y
+round(tapply(final$mass_loss_pct, final$species, mean), 1)
+round(tapply(final$mass_loss_pct, final$species, sd), 1)
+round(tapply(final$mass_loss_pct, final$moisture, mean), 1)
+round(tapply(final$mass_loss_pct, list(final$species, final$moisture), mean), 1)
+```
+
+```{r}
+#| label: fig-y-x1
+#| fig-cap: "Percentage of leaf mass lost after 25 days in dry and moist containers (outside containers, n = 16 bags per condition)."
+boxplot(mass_loss_pct ~ moisture, data = final, ylim = c(0, 40),
+        names = c("Dry (not watered)", "Moist (200 ml)"),
+        xlab = "Substrate moisture (X1)", ylab = "Leaf mass loss after 25 days (%)")
+```
+
+```{r}
+#| label: fig-y-x2
+#| fig-cap: "Percentage of leaf mass lost after 25 days by species (outside containers, n = 8 bags per species)."
+boxplot(mass_loss_pct ~ species, data = final, ylim = c(0, 40),
+        col = species_colours, names = c("Plane", "Eucalyptus", "Oak", "Poplar"),
+        xlab = "Leaf species (X2)", ylab = "Leaf mass loss after 25 days (%)")
+```
+
+```{r}
+#| label: fig-y-x3
+#| fig-cap: "Percentage of leaf mass lost against the mean substrate temperature of each container. Colour = species; filled = moist, open = dry."
+plot(mass_loss_pct ~ soil_temp_C, data = final, ylim = c(0, 40),
+     col = species_colours[final$species],
+     pch = ifelse(final$moisture == "moist", 16, 1),
+     xlab = "Mean substrate temperature per container (X3, °C)",
+     ylab = "Leaf mass loss after 25 days (%)")
+legend("bottom", ncol = 3, legend = c("Plane", "Eucalyptus", "Oak", "Poplar", "dry", "moist"),
+       col = c(species_colours, "black", "black"), pch = c(16, 16, 16, 16, 1, 16), bty = "n")
+```
+
+```{r}
+#| label: fig-species-moisture
+#| fig-cap: "Percentage of leaf mass lost by species and moisture (n = 4 bags per box)."
+boxplot(mass_loss_pct ~ moisture + species, data = final, ylim = c(0, 40),
+        col = rep(species_colours, each = 2), las = 2,
+        names = c("Plane dry", "Plane moist", "Eucal. dry", "Eucal. moist",
+                  "Oak dry", "Oak moist", "Poplar dry", "Poplar moist"),
+        xlab = "", ylab = "Leaf mass loss after 25 days (%)")
+```
+
+Leaf area was not measured, so mean mass loss per species is compared with leaf area per leaf from the literature. Plane (*Platanus* × *hispanica*) and eucalyptus (*Eucalyptus globulus*) were estimated from published leaf dimensions [@arbolapp; @treesshrubsonline; @vicflora]; oak (*Quercus robur*) is a mean measured in five Serbian populations [@batos2017] and poplar (*Populus nigra*) the range of population means in European black poplar [@guet2015].
+
+```{r}
+#| label: fig-leaf-area
+#| fig-cap: "Mean leaf mass loss per species (this study) against leaf area per leaf from the literature. Horizontal line = literature range; vertical line = mean ± SD of our mass loss."
+loss_mean <- tapply(final$mass_loss_pct, final$species, mean)
+loss_sd <- tapply(final$mass_loss_pct, final$species, sd)
+area_min <- c(plane = 100, eucalyptus = 15, oak = 93.8, poplar = 34)
+area_max <- c(plane = 250, eucalyptus = 60, oak = 93.8, poplar = 102)
+area_mid <- (area_min + area_max) / 2
+
+plot(area_mid, loss_mean, xlim = c(0, 260), ylim = c(0, 40), pch = 16, cex = 1.5,
+     col = species_colours,
+     xlab = "Leaf area per leaf, literature (cm²)",
+     ylab = "Leaf mass loss after 25 days (%, this study)")
+for (i in 1:4) {
+  lines(c(area_min[i], area_max[i]), c(loss_mean[i], loss_mean[i]), col = species_colours[i], lwd = 4)
+  lines(c(area_mid[i], area_mid[i]), c(loss_mean[i] - loss_sd[i], loss_mean[i] + loss_sd[i]),
+        col = species_colours[i], lwd = 1.5)
+}
+legend("bottomleft", legend = c("Plane", "Eucalyptus", "Oak", "Poplar"),
+       col = species_colours, pch = 16, bty = "n")
+```
+
+# Discussion (4/20)
+
+*Add any relevant insights and discussion topics here*
+
+*This section text should be no more than 300 words*
+
+## Answering the question (1/20)
+
+*Describe if your data contained relevant information to answer the initial question, what were your conclusions and discuss the results given other references on the topic.*
+
+*This section text should be no more than 200 words*
+
+## If repeating the work (1/20)
+
+*Briefly describe if you repeated the work, what would you do differently? Did new questions arise? What other questions might you try to answer?*
+
+*Keep the text within the maximum 300 words*
+
+# Data collection
+
+This is not a grade section but it is mandatory. It does not contribute to the page limits above. Provide here photograph evidence of the data collection stage. We want to see you all collecting the data, the data collection setting, organisms, layout etc, and hopefully you having some fun while doing it. There is no limit to the number of photos provided, but we expect to see 3-5 photos at least where all members of the group appear in at least 1 photo.
+
+![Weighing the leaves on a digital scale.](photos/photo1.jpg){width=60%}
+
+![Weighing about 2 g of air-dried leaves for each litter bag.](photos/photo2.jpg){width=60%}
+
+![Weighing and recording the initial leaf mass.](photos/photo3.jpg){width=60%}
+
+![The 64 labelled litter bags (16 per species) ready to be placed in the containers.](photos/photo4.jpg){width=60%}
+
+![Sorting the labelled litter bags before placing them in the containers.](photos/photo5.jpg){width=60%}
+
+# References (1/20)
+
+*The cited references will appear here, already formatted using the Methods in Ecology and Evolution format (as per the instructions in the file mee.cls, which you do not need to touch). Use references to frame the problem, to support you research question and or discussing the results.*

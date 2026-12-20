@@ -1,0 +1,51 @@
+METADATA - Practical Work, Ecologia Numerica 2026
+Group: [Group BG] - Maria Luiza Meger, Tya Coantin-Peronnet, Tony Coelho
+Data file: Data_EN2026.xlsx (sheets "bags", "containers" and "temperatures"; column descriptions in "legend")
+Collection dates: [2026-11-05 to YYYY-MM-DD]
+Site(s): [to fill in]
+
+RESEARCH QUESTION
+How does leaf litter decomposition differ among tree species across different soil moisture and temperature conditions?
+
+SAMPLING DESIGN
+Sampling unit: litter bag holding leaves of a single species
+Number of units: 64 bags, 16 per species (plane, eucalyptus, oak, poplar), in 16 containers with 4 bags each (2 sites x 2 moisture conditions x 4 replicates)
+Selection / randomization: [to fill in]
+
+SHEET "bags" (one row per bag; column | description | unit | type)
+id                  | unique bag identifier                         | -  | text
+species             | X2: plane, eucalyptus, oak, poplar            | -  | categorical
+bag                 | bag number within species                     | -  | integer
+leaf_mass_d0_g      | leaf mass at day 0, not oven-dried            | g  | continuous
+bag_mass_d0_g       | empty bag mass at day 0                       | g  | continuous
+total_mass_d0_g     | bag plus leaves mass at day 0                 | g  | continuous
+container           | container where the bag was placed (C01-C16)  | -  | text
+start_date          | date placed in the substrate (YYYY-MM-DD)     | -  | date
+leaf_mass_d14_g     | oven-dry leaf mass at day 14 (end)            | g  | continuous
+observer            | who weighed/retrieved the bag                 | -  | categorical
+notes               | free notes                                    | -  | text
+
+SHEET "containers" (one row per container)
+container           | container (C01-C16)                           | -  | text
+moisture            | X1: dry (not watered), moist (watered)        | -  | binary
+water_ml            | water added at setup and every 2 days         | ml | continuous
+site                | greenhouse, outside                           | -  | categorical
+notes               | free notes                                    | -  | text
+
+SHEET "temperatures" (one row per measurement)
+container           | container measured                            | -         | text
+date                | measurement date (YYYY-MM-DD)                 | -         | date
+temperature_C       | substrate temperature                         | degrees C | continuous
+observer            | who measured                                  | -         | categorical
+notes               | free notes                                    | -         | text
+
+VARIABLES CALCULATED IN R (R/read_data.R)
+moisture, site      | copied from the "containers" sheet to each bag by container | - | -
+mass_loss_pct       | Y: (initial mass - mass at day 14) / initial mass x 100    | %         | continuous
+soil_temp_C         | X3: mean substrate temperature in the container            | degrees C | continuous
+
+MISSING VALUES: NA
+NOTES: Leaves were not oven-dried before the initial weighing. They were collected already fairly dry, after several days without rain, so the initial mass includes some residual moisture.
+The fourth species is poplar, instead of the originally planned tilia.
+Duration: 14 days. Substrate: compost from a composter, the same mixed batch in all containers.
+[equipment used, other problems during data collection, etc.]
