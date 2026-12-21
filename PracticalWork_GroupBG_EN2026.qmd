@@ -22,7 +22,7 @@ bibliography: ENrefs.bib
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = FALSE)
 ```
 
 # Introduction (3/20)
@@ -83,7 +83,10 @@ Finally, we compared the results between the four tree species and the different
 
 ## Read the data in (1/20)
 
+The data were read into R with the `readxl` package, joining the three sheets by container and calculating Y for each bag. To keep the report short, the R code is not shown here; it is in the `.qmd` file in the GitHub repository, and the full statistical output is in the Supplementary material.
+
 ```{r}
+#| output: false
 library(readxl)   # only to read the Excel file
 
 xlsx_file <- "data/Data_EN2026.xlsx"
@@ -119,6 +122,7 @@ str(dat_all)
 Not all bags could be used. The bags of the eight greenhouse containers have no final mass (they were discarded by mistake before weighing), so they cannot enter any analysis of mass loss.
 
 ```{r}
+#| output: false
 # bags per site, and how many have a final mass
 table(dat_all$site, weighed = !is.na(dat_all$mass_loss_pct))
 
@@ -130,7 +134,7 @@ This means that site is not a variable in our analysis: all results apply to the
 
 # Exploratory Data Analysis (4/20)
 
-We explore the data visually and with summary statistics, following the data exploration ideas in @zuur2009. First, summary statistics of the percentage of mass lost.
+We explore the data visually and with summary statistics, following the data exploration ideas in @zuur2009. The table below gives the mean percentage of mass lost by species and moisture (n = 4 bags per cell), with the mean (`all`) and standard deviation (`SD`) per species (n = 8).
 
 ```{r}
 #| label: prepare-data
@@ -141,59 +145,57 @@ final <- dat
 species_colours <- c(plane = "#009E73", eucalyptus = "#0072B2", oak = "#C51B8A", poplar = "#E6AB02")
 ```
 
-Summary of the percentage of leaf mass lost (mean and standard deviation):
-
 ```{r}
 #| label: summary-y
-round(tapply(final$mass_loss_pct, final$species, mean), 1)
-round(tapply(final$mass_loss_pct, final$species, sd), 1)
-round(tapply(final$mass_loss_pct, final$moisture, mean), 1)
-round(tapply(final$mass_loss_pct, list(final$species, final$moisture), mean), 1)
+tab <- tapply(final$mass_loss_pct, list(final$species, final$moisture), mean)
+tab <- cbind(tab, all = tapply(final$mass_loss_pct, final$species, mean),
+             SD = tapply(final$mass_loss_pct, final$species, sd))
+round(tab, 1)
 ```
 
 ```{r}
-#| label: fig-y-x1
-#| fig-cap: "Percentage of leaf mass lost after 25 days in dry and moist containers (outside containers, n = 16 bags per condition)."
+#| label: fig-y-x
+#| fig-cap: "Percentage of leaf mass lost after 25 days (outside containers, n = 32 bags) against (a) substrate moisture (n = 16 bags per condition), (b) leaf species (n = 8 bags per species) and (c) the mean substrate temperature of each container (colour = species; filled = moist, open = dry)."
+#| fig-subcap:
+#|   - "Y ~ X1"
+#|   - "Y ~ X2"
+#|   - "Y ~ X3"
+#| layout-ncol: 3
+#| fig-width: 4
+#| fig-height: 4.5
 boxplot(mass_loss_pct ~ moisture, data = final, ylim = c(0, 40),
-        names = c("Dry (not watered)", "Moist (200 ml)"),
+        names = c("Dry", "Moist"),
         xlab = "Substrate moisture (X1)", ylab = "Leaf mass loss after 25 days (%)")
-```
-
-```{r}
-#| label: fig-y-x2
-#| fig-cap: "Percentage of leaf mass lost after 25 days by species (outside containers, n = 8 bags per species)."
 boxplot(mass_loss_pct ~ species, data = final, ylim = c(0, 40),
-        col = species_colours, names = c("Plane", "Eucalyptus", "Oak", "Poplar"),
+        col = species_colours, names = c("Plane", "Eucal.", "Oak", "Poplar"),
         xlab = "Leaf species (X2)", ylab = "Leaf mass loss after 25 days (%)")
-```
-
-```{r}
-#| label: fig-y-x3
-#| fig-cap: "Percentage of leaf mass lost against the mean substrate temperature of each container. Colour = species; filled = moist, open = dry."
 plot(mass_loss_pct ~ soil_temp_C, data = final, ylim = c(0, 40),
      col = species_colours[final$species],
      pch = ifelse(final$moisture == "moist", 16, 1),
-     xlab = "Mean substrate temperature per container (X3, °C)",
+     xlab = "Mean substrate temperature (X3, °C)",
      ylab = "Leaf mass loss after 25 days (%)")
-legend("bottom", ncol = 3, legend = c("Plane", "Eucalyptus", "Oak", "Poplar", "dry", "moist"),
+legend("bottom", ncol = 3, cex = 0.8, legend = c("Plane", "Eucal.", "Oak", "Poplar", "dry", "moist"),
        col = c(species_colours, "black", "black"), pch = c(16, 16, 16, 16, 1, 16), bty = "n")
-```
-
-```{r}
-#| label: fig-species-moisture
-#| fig-cap: "Percentage of leaf mass lost by species and moisture (n = 4 bags per box)."
-boxplot(mass_loss_pct ~ moisture + species, data = final, ylim = c(0, 40),
-        col = rep(species_colours, each = 2), las = 2,
-        names = c("Plane dry", "Plane moist", "Eucal. dry", "Eucal. moist",
-                  "Oak dry", "Oak moist", "Poplar dry", "Poplar moist"),
-        xlab = "", ylab = "Leaf mass loss after 25 days (%)")
 ```
 
 Leaf area was not measured, so mean mass loss per species is compared with leaf area per leaf from the literature. Plane (*Platanus* × *hispanica*) and eucalyptus (*Eucalyptus globulus*) were estimated from published leaf dimensions [@arbolapp; @treesshrubsonline; @vicflora]; oak (*Quercus robur*) is a mean measured in five Serbian populations [@batos2017] and poplar (*Populus nigra*) the range of population means in European black poplar [@guet2015].
 
 ```{r}
-#| label: fig-leaf-area
-#| fig-cap: "Mean leaf mass loss per species (this study) against leaf area per leaf from the literature. Horizontal line = literature range; vertical line = mean ± SD of our mass loss."
+#| label: fig-extra
+#| fig-cap: "Percentage of leaf mass lost (a) by species and moisture (n = 4 bags per box) and (b) mean per species (this study) against leaf area per leaf from the literature (horizontal line = literature range; vertical line = mean ± SD of our mass loss)."
+#| fig-subcap:
+#|   - "Species and moisture"
+#|   - "Literature leaf area"
+#| layout-ncol: 2
+#| fig-width: 5
+#| fig-height: 4.5
+par(mar = c(7, 4, 1, 1))
+boxplot(mass_loss_pct ~ moisture + species, data = final, ylim = c(0, 40),
+        col = rep(species_colours, each = 2), las = 2,
+        names = c("Plane dry", "Plane moist", "Eucal. dry", "Eucal. moist",
+                  "Oak dry", "Oak moist", "Poplar dry", "Poplar moist"),
+        xlab = "", ylab = "Leaf mass loss after 25 days (%)")
+par(mar = c(5, 4, 1, 1))
 loss_mean <- tapply(final$mass_loss_pct, final$species, mean)
 loss_sd <- tapply(final$mass_loss_pct, final$species, sd)
 area_min <- c(plane = 100, eucalyptus = 15, oak = 93.8, poplar = 34)
@@ -215,70 +217,7 @@ legend("bottomleft", legend = c("Plane", "Eucalyptus", "Oak", "Poplar"),
 
 ## Statistical analysis
 
-All tests use the 32 outside bags. Water and temperature were applied per container, so the container is the experimental unit for moisture and temperature.
-
-**Species (X2).** We first fitted a two-way ANOVA and checked its assumptions: normality of the residuals (Shapiro–Wilk) and equal variances (Bartlett).
-
-```{r}
-#| label: stats-species-anova
-anova_y <- aov(mass_loss_pct ~ species * moisture, data = final)
-summary(anova_y)
-shapiro.test(residuals(anova_y))
-bartlett.test(mass_loss_pct ~ species, data = final)
-```
-
-The residuals were not normal and the variances were unequal, so we used the non-parametric Kruskal–Wallis test, followed by Dunn tests with Bonferroni correction to find which species differ (a pair differs when the adjusted p-value is at most 0.025, as the test is two-sided).
-
-```{r}
-#| label: stats-species-kruskal
-kruskal.test(mass_loss_pct ~ species, data = final)
-```
-
-```{r}
-#| label: stats-species-dunn
-#| message: false
-library(dunn.test)
-dunn_res <- with(final, dunn.test(mass_loss_pct, species, method = "bonferroni"))
-```
-
-```{r}
-#| label: stats-species-dunn-table
-# the Dunn comparisons as a simple table
-data.frame(comparison = dunn_res$comparisons, Z = round(dunn_res$Z, 2),
-           p_adjusted = round(dunn_res$P.adjusted, 4))
-```
-
-**Moisture (X1).** As water was given per container, we compared the mean mass loss of the eight containers. We checked normality in each group (Shapiro–Wilk) and equal variances (F test); as the variances were unequal, we used a Welch t-test, with a Wilcoxon test as a non-parametric check.
-
-```{r}
-#| label: stats-moisture
-container_means <- aggregate(mass_loss_pct ~ container + moisture, data = final, FUN = mean)
-container_means
-tapply(container_means$mass_loss_pct, container_means$moisture, shapiro.test)
-var.test(mass_loss_pct ~ moisture, data = container_means)
-t.test(mass_loss_pct ~ moisture, data = container_means)
-wilcox.test(mass_loss_pct ~ moisture, data = container_means)
-```
-
-**Temperature (X3).** The residuals of a linear model were not normal, so we used a generalised linear model (quasibinomial, on the proportion of mass lost), with species as a covariate.
-
-```{r}
-#| label: stats-temperature
-model_lm <- lm(mass_loss_pct ~ soil_temp_C + species, data = final)
-shapiro.test(residuals(model_lm))
-bartlett.test(residuals(model_lm) ~ final$species)
-model_temp <- glm(mass_loss_pct / 100 ~ soil_temp_C + species, data = final, family = quasibinomial)
-summary(model_temp)
-```
-
-Temperature and moisture are confounded: the watered containers were cooler than the dry ones.
-
-```{r}
-#| label: stats-confounding
-temp_container <- aggregate(soil_temp_C ~ container + moisture, data = final, FUN = mean)
-temp_container
-round(tapply(temp_container$soil_temp_C, temp_container$moisture, mean), 2)
-```
+The code and full output of all tests are in the Supplementary material. For species, the residuals of a two-way ANOVA were not normal (Shapiro–Wilk) and the variances were unequal (Bartlett), so we used a Kruskal–Wallis test (p < 0.001) followed by Dunn tests with Bonferroni correction: plane lost less mass than oak (p = 0.022) and poplar (p < 0.001). Water and temperature act on the whole container, so for moisture we compared the eight container means; as their variances were unequal (F test), we used a Welch t-test (p = 0.17). For temperature, the residuals of a linear model were not normal, so we used a quasibinomial generalised linear model with species as a covariate (p = 0.015). Temperature was, however, confounded with watering: the moist containers were on average 0.7 °C cooler than the dry ones.
 
 # Discussion (4/20)
 
@@ -344,4 +283,79 @@ We thank the Horta da FCUL for providing the material and the space for this exp
 
 # References (1/20)
 
+::: {#refs}
+:::
 
+# Supplementary material: statistical analysis {.unnumbered}
+
+All tests use the 32 outside bags. Water and temperature were applied per container, so the container is the experimental unit for moisture and temperature.
+
+**Species (X2).** We first fitted a two-way ANOVA and checked its assumptions: normality of the residuals (Shapiro–Wilk) and equal variances (Bartlett).
+
+```{r}
+#| echo: true
+#| label: stats-species-anova
+anova_y <- aov(mass_loss_pct ~ species * moisture, data = final)
+summary(anova_y)
+shapiro.test(residuals(anova_y))
+bartlett.test(mass_loss_pct ~ species, data = final)
+```
+
+The residuals were not normal and the variances were unequal, so we used the non-parametric Kruskal–Wallis test, followed by Dunn tests with Bonferroni correction to find which species differ (a pair differs when the adjusted p-value is at most 0.025, as the test is two-sided).
+
+```{r}
+#| echo: true
+#| label: stats-species-kruskal
+kruskal.test(mass_loss_pct ~ species, data = final)
+```
+
+```{r}
+#| echo: true
+#| label: stats-species-dunn
+#| message: false
+library(dunn.test)
+dunn_res <- with(final, dunn.test(mass_loss_pct, species, method = "bonferroni"))
+```
+
+```{r}
+#| echo: true
+#| label: stats-species-dunn-table
+# the Dunn comparisons as a simple table
+data.frame(comparison = dunn_res$comparisons, Z = round(dunn_res$Z, 2),
+           p_adjusted = round(dunn_res$P.adjusted, 4))
+```
+
+**Moisture (X1).** As water was given per container, we compared the mean mass loss of the eight containers. We checked normality in each group (Shapiro–Wilk) and equal variances (F test); as the variances were unequal, we used a Welch t-test, with a Wilcoxon test as a non-parametric check.
+
+```{r}
+#| echo: true
+#| label: stats-moisture
+container_means <- aggregate(mass_loss_pct ~ container + moisture, data = final, FUN = mean)
+container_means
+tapply(container_means$mass_loss_pct, container_means$moisture, shapiro.test)
+var.test(mass_loss_pct ~ moisture, data = container_means)
+t.test(mass_loss_pct ~ moisture, data = container_means)
+wilcox.test(mass_loss_pct ~ moisture, data = container_means)
+```
+
+**Temperature (X3).** The residuals of a linear model were not normal, so we used a generalised linear model (quasibinomial, on the proportion of mass lost), with species as a covariate.
+
+```{r}
+#| echo: true
+#| label: stats-temperature
+model_lm <- lm(mass_loss_pct ~ soil_temp_C + species, data = final)
+shapiro.test(residuals(model_lm))
+bartlett.test(residuals(model_lm) ~ final$species)
+model_temp <- glm(mass_loss_pct / 100 ~ soil_temp_C + species, data = final, family = quasibinomial)
+summary(model_temp)
+```
+
+Temperature and moisture are confounded: the watered containers were cooler than the dry ones.
+
+```{r}
+#| echo: true
+#| label: stats-confounding
+temp_container <- aggregate(soil_temp_C ~ container + moisture, data = final, FUN = mean)
+temp_container
+round(tapply(temp_container$soil_temp_C, temp_container$moisture, mean), 2)
+```
