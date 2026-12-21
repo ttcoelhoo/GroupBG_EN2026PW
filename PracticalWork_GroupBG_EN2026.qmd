@@ -83,9 +83,10 @@ Finally, we compared the results between the four tree species and the different
 
 ## Read the data in (1/20)
 
-The data were read into R with the `readxl` package, joining the three sheets by container and calculating Y for each bag. To keep the report short, the R code is not shown here; it is in the `.qmd` file in the GitHub repository, and the full statistical output is in the Supplementary material.
+The data were read into R with the `readxl` package, joining the three sheets by container and calculating Y for each bag. To keep the report within the page limit, only this code is shown; the code of the figures is in the `.qmd` file in the GitHub repository, and the code and output of the statistical tests are in the Supplementary material.
 
 ```{r}
+#| echo: true
 #| output: false
 library(readxl)   # only to read the Excel file
 
@@ -122,6 +123,7 @@ str(dat_all)
 Not all bags could be used. The bags of the eight greenhouse containers have no final mass (they were discarded by mistake before weighing), so they cannot enter any analysis of mass loss.
 
 ```{r}
+#| echo: true
 #| output: false
 # bags per site, and how many have a final mass
 table(dat_all$site, weighed = !is.na(dat_all$mass_loss_pct))
